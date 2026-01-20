@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cat vs Dog Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Cat vs Dog Classifier</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    <div id="drop-area">
+        <p>Drag & Drop Image Here<br>or Click to Select</p>
+        <input type="file" name="image" id="fileInput" accept="image/*" required hidden>
+    </div>
+    <br>
+    <button type="submit">Predict</button>
+</form>
+
+{% if results %}
+<div class="results-container">
+
+    {% for model, result in results.items() %}
+    <div class="card">
+        <h3>{{ model | upper }}</h3>
+
+        {% if image_data %}
+        <img src="data:image/jpeg;base64,{{ image_data }}" width="200">
+        {% endif %}
+
+        <p class="prediction">{{ result }}</p>
+
+        <p class="accuracy">
+            Accuracy: {{ (accuracies[model] * 100) | round(2) }}%
+        </p>
+    </div>
+    {% endfor %}
+
+</div>
+{% endif %}
+
+<script>
+const dropArea = document.getElementById("drop-area");
+const fileInput = document.getElementById("fileInput");
+
+dropArea.addEventListener("click", () => fileInput.click());
+
+dropArea.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropArea.style.backgroundColor = "#e0e0e0";
+});
+
+dropArea.addEventListener("dragleave", () => {
+    dropArea.style.backgroundColor = "";
+});
+
+dropArea.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropArea.style.backgroundColor = "";
+    fileInput.files = e.dataTransfer.files;
+});
+</script>
+
+</body>
+</html>
